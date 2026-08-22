@@ -1,0 +1,9 @@
+{
+  "AI_BASE_URL": "https://api.example.com/v1",
+  "AI_MODEL": "your-model-name",
+  "AI_API_KEY": "paste-in-ios-shortcuts-only",
+  "FEISHU_APP_ID": "cli_xxx",
+  "FEISHU_APP_SECRET": "paste-in-ios-shortcuts-only",
+  "FEISHU_APP_TOKEN": "basc_xxx_or_app_xxx",
+  "FEISHU_TABLE_ID": "tbl_xxx"
+}

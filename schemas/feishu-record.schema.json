@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FeishuBitableCreateRecordPayload",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["fields"],
+  "properties": {
+    "fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "日期",
+        "金额",
+        "分类",
+        "备注",
+        "原始语音文本",
+        "状态"
+      ],
+      "properties": {
+        "金额": {
+          "type": "number",
+          "minimum": 0
+        },
+        "分类": {
+          "enum": ["餐饮", "交通", "购物", "娱乐", "生活", "其他"]
+        },
+        "备注": {
+          "type": "string"
+        },
+        "日期": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "原始语音文本": {
+          "type": "string",
+          "minLength": 1
+        },
+        "状态": {
+          "enum": ["已确认", "待修正"]
+        }
+      }
+    }
+  }
+}

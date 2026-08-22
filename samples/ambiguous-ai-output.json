@@ -1,0 +1,8 @@
+{
+  "amount": null,
+  "category": "购物",
+  "note": "买东西",
+  "occurred_at": "2026-08-05",
+  "raw_text": "买东西一百多",
+  "missing_fields": ["amount"]
+}
