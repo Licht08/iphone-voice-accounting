@@ -2,6 +2,8 @@
 
 这份文档记录已经实际跑通的完整流程。它适合直接打开「快捷指令」App，点运行按钮或用操作按钮启动。
 
+> 本文的基础写入步骤必须同时应用 `docs/idempotency.md`。没有 `client_record_id`、pending 文件和写入前查询的版本，不具备超时重试防重能力。
+
 最终效果：你说一句 `今天晚上吃饭花了28`，快捷指令调用 AI，得到金额、分类、备注和日期；你可以逐项修改，确认后写入飞书多维表格。
 
 > 本文不会写入真实密钥。`AI_API_KEY`、`FEISHU_APP_SECRET` 等内容只能填写在你自己的 iPhone 中。
@@ -70,7 +72,7 @@ content 转字典 -> parsed
 逐项询问并保存 confirmed_* 变量
 ↓
 菜单：确认写入 / 取消
-├─ 确认写入：日期转毫秒 -> 获取飞书 token -> 写入记录 -> 显示结果
+├─ 确认写入：生成并保存 ID -> 获取飞书 token -> 查询 ID -> 必要时写入 -> 确认后清理 pending
 └─ 取消：提示已取消 -> 停止快捷指令
 ```
 
@@ -592,7 +594,8 @@ https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal
     "备注": "confirmed_note",
     "日期": occurred_at_ms,
     "原始语音文本": "confirmed_raw_text",
-    "状态": "已确认"
+    "状态": "已确认",
+    "client_record_id": "client_record_id"
   }
 }
 ```
@@ -606,12 +609,15 @@ https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal
 | `confirmed_note` | `confirmed_note` | 是 |
 | `occurred_at_ms` | `occurred_at_ms` | 否 |
 | `confirmed_raw_text` | `confirmed_raw_text` | 是 |
+| `client_record_id` | `client_record_id` | 是 |
 
 4. 添加动作：`设定变量`。
 5. 变量名填写：`feishu_record_body`。
 6. 值选择上一步的“文本”。
 
 金额和发生日期时间戳是数字，所以变量外不能有双引号；分类、备注和原始文本是字符串，所以需要保留双引号。
+
+在调用新增接口前，不得直接继续第 18 节。必须按 `docs/idempotency.md` 先保存 pending 文件并查询 `client_record_id`；只有查询成功且结果为 0 条时才能新增。
 
 ## 18. 确认写入分支：调用飞书新增记录接口
 
@@ -718,6 +724,8 @@ https://open.feishu.cn/open-apis/bitable/v1/apps/FEISHU_APP_TOKEN/tables/FEISHU_
 8. 测试 `交电费80`，应写成生活分类。
 9. 测试 `昨天打车35`，应写成交通、昨天日期。
 10. 测试 `买东西一百多`，金额不明确时必须手动修改，不能直接写入。
+11. 保留一份已经成功写入的 pending 文件后重新运行，必须识别为已存在并且不能新增第二条。
+12. 模拟查询失败，确认新增记录动作不会执行。
 
 ## 21. 常见错误对照
 

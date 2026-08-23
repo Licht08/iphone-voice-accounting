@@ -2,6 +2,8 @@
 
 这是一份从零开始的完整搭建说明，第一步就是新建一个空白的 Siri 流程。
 
+> 本文的基础流程必须同时应用 `docs/idempotency.md`。没有 `client_record_id`、pending 文件和写入前查询的版本，不具备超时重试防重能力。
+
 完成后的交互方式：
 
 ```text
@@ -41,6 +43,7 @@ Siri：已记账，交通35元
 | `日期` | 日期 | 毫秒时间戳 |
 | `原始语音文本` | 文本 | 任意文本 |
 | `状态` | 单选 | `已确认`、`待修正` |
+| `client_record_id` | 文本 | 快捷指令生成的 UUID |
 
 ## 2. 先理解“普通文字”和“变量胶囊”
 
@@ -683,7 +686,8 @@ https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal
     "备注": "confirmed_note",
     "日期": occurred_at_ms,
     "原始语音文本": "confirmed_raw_text",
-    "状态": "已确认"
+    "状态": "已确认",
+    "client_record_id": "client_record_id"
   }
 }
 ```
@@ -697,12 +701,15 @@ https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal
 | `confirmed_note` | `confirmed_note` | 是 |
 | `occurred_at_ms` | `occurred_at_ms` | 否 |
 | `confirmed_raw_text` | `confirmed_raw_text` | 是 |
+| `client_record_id` | `client_record_id` | 是 |
 
 4. 添加动作：`设定变量`。
 5. 变量名填写：`feishu_record_body`。
 6. 值选择上一步的“文本”。
 
 金额和发生日期是数字，所以不能有双引号。其他字段是文本，所以必须保留双引号。
+
+完成 body 后，必须按 `docs/idempotency.md` 保存 pending 文件并查询 `client_record_id`，不能直接调用新增接口。
 
 ## 19. 确认写入分支：组装飞书记录 URL
 
@@ -876,8 +883,12 @@ occurred_at -> confirmed_date
 
 确认写入分支
   confirmed_date -> occurred_at_ms
+  生成或恢复 client_record_id
+  保存 pending-record.json
   请求 tenant_access_token
-  请求新增飞书记录
+  查询 client_record_id
+  仅在不存在时请求新增飞书记录
+  确认已存在后清理 pending 文件
   code = 0 时朗读成功
   code != 0 时朗读失败
 

@@ -36,6 +36,8 @@ AI 必须只返回 JSON，不要 Markdown，不要解释文字。
 - `raw_text`：原始输入文本。
 - `missing_fields`：缺失或不确定字段名数组。
 
+`client_record_id` 不属于 AI 输出。它必须由快捷指令生成、持久化并加入最终飞书 payload；不得让 AI 生成或修改。
+
 ## 日期规则
 
 - 未说日期：使用 `now` 所在日期。

@@ -12,6 +12,7 @@
 | 日期 | 日期 | 是 | 消费或收入发生日期 |
 | 原始语音文本 | 文本 | 是 | 语音转文字原文 |
 | 状态 | 单选 | 是 | `已确认` 或 `待修正` |
+| client_record_id | 文本 | 是 | 客户端 UUID；AI 不得生成，用于超时重试防重 |
 
 ## 分类选项
 
@@ -56,5 +57,13 @@ POST https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal
 ```http
 POST https://open.feishu.cn/open-apis/bitable/v1/apps/:app_token/tables/:table_id/records
 ```
+
+按 `client_record_id` 查询记录：
+
+```http
+POST https://open.feishu.cn/open-apis/bitable/v1/apps/:app_token/tables/:table_id/records/search?page_size=2
+```
+
+查询请求使用 `filter.conditions`，其中 `field_name` 为 `client_record_id`、`operator` 为 `is`、`value` 为只包含当前 UUID 的数组。完整请求体和恢复流程见 `docs/idempotency.md`。
 
 飞书日期字段使用毫秒级时间戳。本项目用本地脚本把 `YYYY-MM-DD` 转为当天 `Asia/Shanghai` 零点对应的 Unix 毫秒。

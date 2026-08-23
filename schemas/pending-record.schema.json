@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PendingAccountingRecord",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["client_record_id", "created_at", "record_payload"],
+  "properties": {
+    "client_record_id": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "record_payload": {
+      "$ref": "./feishu-record.schema.json"
+    }
+  }
+}

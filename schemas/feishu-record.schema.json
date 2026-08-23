@@ -14,7 +14,8 @@
         "分类",
         "备注",
         "原始语音文本",
-        "状态"
+        "状态",
+        "client_record_id"
       ],
       "properties": {
         "金额": {
@@ -37,6 +38,10 @@
         },
         "状态": {
           "enum": ["已确认", "待修正"]
+        },
+        "client_record_id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
         }
       }
     }

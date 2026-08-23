@@ -2,6 +2,8 @@
 
 这份文档用于把已经跑通的普通快捷指令 `记账` 改成适合 Siri 的版本。
 
+> Siri 版必须继承 `docs/idempotency.md` 的完整防重流程。复制快捷指令时必须保留 pending 恢复、`client_record_id` 查询和成功后清理动作。
+
 目标交互：
 
 ```text
@@ -40,6 +42,7 @@ Siri 不再固定逐项询问金额、分类、备注和日期。只有 AI 判�
 | 日期 | `occurred_at_ms` |
 | 原始语音文本 | `confirmed_raw_text` |
 | 状态 | 固定为 `已确认` |
+| client_record_id | `client_record_id`，由快捷指令生成并跨重试保留 |
 
 ## 2. 先复制已经跑通的快捷指令
 
@@ -338,7 +341,8 @@ confirmation_text = 上一步文本
     "备注": "confirmed_note",
     "日期": occurred_at_ms,
     "原始语音文本": "confirmed_raw_text",
-    "状态": "已确认"
+    "状态": "已确认",
+    "client_record_id": "client_record_id"
   }
 }
 ```
@@ -464,10 +468,14 @@ confirmation_text = 上一步文本
 
 确认写入
   日期转毫秒
+  生成或恢复 client_record_id
+  保存 pending-record.json
   获取飞书 token
   组装飞书记录
-  写入飞书
+  查询 client_record_id
+  仅在不存在时写入飞书
   检查 code
+  确认已存在后清理 pending 文件
   朗读成功或失败
 
 取消

@@ -1,0 +1,13 @@
+{
+  "filter": {
+    "conjunction": "and",
+    "conditions": [
+      {
+        "field_name": "client_record_id",
+        "operator": "is",
+        "value": ["3f27b5e2-12ab-4f06-9f3e-7e9b46a2d811"]
+      }
+    ]
+  },
+  "field_names": ["client_record_id"]
+}

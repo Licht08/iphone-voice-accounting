@@ -38,6 +38,7 @@
 - `missing_fields` 只放缺失或不确定字段名，例如 `["amount"]`。
 - 默认币种是人民币，不需要输出币种字段。
 - 不要编造用户没有表达的重要信息。
+- 不要输出 `client_record_id`；该字段由客户端生成并负责跨重试保存。
 
 # Category Hints
 

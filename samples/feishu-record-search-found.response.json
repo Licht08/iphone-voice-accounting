@@ -1,0 +1,16 @@
+{
+  "code": 0,
+  "msg": "success",
+  "data": {
+    "items": [
+      {
+        "record_id": "rec_existing",
+        "fields": {
+          "client_record_id": "3f27b5e2-12ab-4f06-9f3e-7e9b46a2d811"
+        }
+      }
+    ],
+    "has_more": false,
+    "total": 1
+  }
+}
